@@ -1,5 +1,0 @@
-fields @timestamp, user.username, verb, objectRef.resource, objectRef.namespace, objectRef.name
-| filter verb in ["create", "delete", "patch", "update"]
-| filter user.username not like /^system:/
-| sort @timestamp desc
-| limit 25

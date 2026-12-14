@@ -1,8 +1,45 @@
-# EKS course demos — Running Containers on Amazon EKS
+# EKS course demos: student guides
 
-Files for the instructor demos of the 3-day course. Each demo has a step-by-step script (what to type, what you should see, what to say, cleanup) in its own folder: click the demo ID in the table. The same files are in the course knowledge base under `Running Kubernetes on Amazon EKS/Demos/`.
+Follow-along guides for the instructor demos in **Running Containers on Amazon EKS**. While the instructor runs a demo, keep the matching guide open. Each step shows the command, explains every part of it, and tells you what output to expect and what to notice.
 
-All commands assume you run them from the `kubernetes/` folder of this repo and have these set:
+You do not have to type anything. The guides are written so you can follow by reading. If you want to try a demo yourself, you need a cluster like the instructor's (see "Running a demo yourself" below).
+
+## How each guide is laid out
+
+| Section | What it gives you |
+|---|---|
+| **Goal** | The one idea the demo is meant to show |
+| **Before you start** | What must already exist (usually the demo cluster) |
+| **Steps** | The commands, in the order the instructor runs them |
+| **What it does** | A breakdown of each command, flag by flag |
+| **You should see** | The expected result, so you can tell it worked |
+| **Notice** | The point to take away from that step |
+| **Check yourself** | Two questions; answers are folded under the question |
+| **Cleanup** | How to remove what the demo created |
+
+## Demo index
+
+| Demo | Module | You will see |
+|---|---|---|
+| [D1](D1-kubectl-with-multiple-clusters.md) kubectl with multiple clusters | M1 | How kubeconfig, contexts, and namespaces decide where kubectl sends your commands |
+| [D2](D2-working-with-aws-fargate.md) Working with AWS Fargate | M2 | The same Pod landing on Fargate or on EC2, depending only on its namespace |
+| [D3](D3-deploying-a-cluster-with-eksctl.md) Deploying a cluster with eksctl | M3 | A cluster defined in one YAML file, and what eksctl creates from it |
+| [D4](D4-node-groups-and-cluster-autoscaler.md) Node groups and Cluster Autoscaler | M3 | A Bottlerocket node group, then a new node appearing because Pods are Pending |
+| [D5](D5-configuring-amazon-ecr.md) Configuring Amazon ECR | M4 | Build, push, scan, and run your own container image on EKS |
+| [D6](D6-deploying-applications-with-helm.md) Deploying applications with Helm | M4 | Install, upgrade, roll back, and publish a Helm chart |
+| [D7](D7-persistent-storage-with-ebs.md) Persistent storage with EBS | M8 | StorageClass, PVC, and PV; data surviving a Pod; `Retain` keeping the volume |
+| [D8](D8-rbac-and-access-entries.md) RBAC and access entries | M9 | Mapping an IAM role to Kubernetes permissions |
+| [E1](E1-hpa-and-node-scale-out.md) HPA and node scale-out | M5 | Pods scaling on CPU, then nodes scaling because Pods no longer fit |
+| [E2](E2-networkpolicy-default-deny.md) NetworkPolicy default deny | M6 | Blocking all Pod traffic, then allowing exactly one path |
+| [E3](E3-container-insights-and-audit-logs.md) Container Insights and audit logs | M7 | Metrics, logs, and the "who did what" audit trail in CloudWatch |
+| [E4](E4-eks-pod-identity-vs-irsa.md) EKS Pod Identity vs IRSA | M9 | A Pod using its own IAM role instead of the node's |
+| [E5](E5-load-balancing-nlb-and-alb.md) Load balancing: NLB and ALB | M6 | A Service creating an NLB, an Ingress creating an ALB with path routing |
+
+D0 (building the demo cluster the night before) is instructor-only and has no student guide.
+
+## The demo environment
+
+Every demo runs against one shared cluster, **`eks-demo`**, in `us-east-1`. The instructor loads four variables before each demo:
 
 ```bash
 export CLUSTER=eks-demo
@@ -11,29 +48,69 @@ export ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 export REGISTRY=$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com
 ```
 
-| Demo | Module | Files used |
-|---|---|---|
-| [D0](cluster/D0-demo-environment-setup.md) Demo cluster setup (night before) | — | `eks-prerequisites/install-req-AL2023.sh`, `eks-course-demos/cluster/eks-demo-cluster.yaml` |
-| [D1](d1-kubectl-contexts/D1-kubectl-with-multiple-clusters.md) kubectl with multiple clusters | M1 | none (kubeconfig commands only) |
-| [D2](d2-fargate/D2-working-with-aws-fargate.md) Working with AWS Fargate | M2 | `eks-course-demos/d2-fargate/` |
-| [D3](cluster/D3-deploying-a-cluster-with-eksctl.md) Deploying a cluster with eksctl | M3 | `eks-course-demos/cluster/eks-demo-cluster.yaml` |
-| [D4](d4-cluster-autoscaler/D4-node-groups-and-cluster-autoscaler.md) Node groups and Cluster Autoscaler | M3 | `eks-course-demos/d4-cluster-autoscaler/` |
-| [D5](../eks-simple-nodejs-app/D5-configuring-amazon-ecr.md) Configuring Amazon ECR | M4 | `eks-simple-nodejs-app/` |
-| [D6](../eks-helm-nodejs-app/D6-deploying-applications-with-helm.md) Deploying applications with Helm | M4 | `eks-helm-nodejs-app/` |
-| [D7](d7-ebs-storage/D7-persistent-storage-with-ebs.md) Persistent storage with EBS | M8 | `eks-course-demos/d7-ebs-storage/` |
-| [D8](d8-rbac/D8-rbac-and-access-entries.md) RBAC and access entries | M9 | `eks-course-demos/d8-rbac/` |
-| [E1](e1-hpa/E1-hpa-and-node-scale-out.md) HPA and node scale-out | M5 | `eks-course-demos/e1-hpa/`, `eks-course-demos/d4-cluster-autoscaler/inflate.yaml` |
-| [E2](e2-network-policy/E2-networkpolicy-default-deny.md) NetworkPolicy default deny | M6 | `eks-course-demos/e2-network-policy/` |
-| [E3](e3-observability/E3-container-insights-and-audit-logs.md) Container Insights and audit logs | M7 | `eks-course-demos/e3-observability/` |
-| [E4](../eks-pod-identity-test/E4-eks-pod-identity-vs-irsa.md) EKS Pod Identity vs IRSA | M9 | `eks-pod-identity-test/` |
-| [E5](e5-load-balancing/E5-load-balancing-nlb-and-alb.md) Load balancing: NLB Service and ALB Ingress | M6 | `eks-course-demos/e5-load-balancing/`, `eks-simple-nginx/`, `eks-nginx-traffic-sample/` |
+| Variable | Meaning |
+|---|---|
+| `CLUSTER` | Name of the EKS cluster |
+| `AWS_REGION` | Region the cluster lives in |
+| `ACCOUNT` | The 12-digit AWS account ID. `$(...)` runs the command inside and pastes its output; `--query Account --output text` extracts just that one field as plain text |
+| `REGISTRY` | The address of your private ECR registry (`<account>.dkr.ecr.<region>.amazonaws.com`) |
 
-## What changed in the older samples (2026-11-22)
+The instructor also runs `alias k=kubectl`, so you may see `k get pods` in the room. It is the same as `kubectl get pods`.
 
-- `eks-simple-nodejs-app/`: Node 22 LTS image from ECR Public, non-root user, `/healthz` endpoint, version and Pod name on the page; `deployment.yaml` now creates its namespace and a Service, uses `${IMAGE}` instead of a hard-coded account ID, and has requests, limits, and probes.
-- `eks-helm-nodejs-app/`: fixed `{{ Release.Name }}` → `{{ .Release.Name }}`; the Service selector now matches the Pods (it pointed at `app: nginx-project`); release-scoped labels; Ingress only when `ingress.enabled` and with `ingressClassName: alb`; no account ID in `values.yaml`; NOTES.txt.
-- `eks-simple-nginx/`: ECR Public nginx image, NLB through the AWS Load Balancer Controller (`loadBalancerClass`), resource requests.
-- `eks-nginx-traffic-sample/`: moved from the retired ingress-nginx controller to an ALB Ingress; no `{{placeholders}}` left; Services on port 80; Deployments instead of bare Pods.
-- `eks-pod-identity-test/`: rewritten demo (no pinned add-on version, no blank account in ARNs), manifest split out into `pod-identity-deployment.yaml`, AWS CLI image.
-- `eks-prerequisites/`: kubectl from `dl.k8s.io` (the old Google Storage path is gone), latest Helm release, Docker and `envsubst`; `install-req.sh` marked deprecated (Amazon Linux 2 end of support).
-- `helm-eks-amazon-linux-2023.md`: eksctl-io URL, managed node group on AL2023, no archived `stable` repo, no hard-coded account ID.
+## Command cheat sheet: flags you will see in every demo
+
+**kubectl**
+
+| You see | It means |
+|---|---|
+| `-n <name>` / `--namespace <name>` | Run the command in that namespace instead of the current default |
+| `-A` / `--all-namespaces` | Look in every namespace |
+| `-o wide` | Show extra columns (node name, Pod IP) |
+| `-o yaml` / `-o json` | Print the full object |
+| `-o jsonpath='{...}'` | Pull out one field, for example `{.spec.nodeName}` |
+| `-w` / `--watch` | Keep running and print every change. Press `Ctrl-C` to stop |
+| `-l key=value` | Only objects whose label matches (a *label selector*) |
+| `-L key` | Add a column showing the value of that label |
+| `--` (double dash) | Everything after it is the command to run *inside* the container (`kubectl exec`, `kubectl run`) |
+| `apply -f file.yaml` | Create or update whatever the file describes |
+| `delete -f file.yaml` | Delete whatever the file describes |
+| `--dry-run` | Show what would happen without doing it |
+
+**AWS CLI**
+
+| You see | It means |
+|---|---|
+| `--query '...'` | Filter the JSON output with a JMESPath expression, so you see only the fields you care about |
+| `--output text` | Plain text instead of JSON, handy for putting a value into a shell variable |
+| `aws <service> wait ...` | Block until a resource reaches a state (for example "image scan complete") |
+
+**Shell**
+
+| You see | It means |
+|---|---|
+| `VAR=$(command)` | Run `command` and store its output in `VAR` |
+| `a \| b` | Send the output of `a` into `b` |
+| `cmd1 && cmd2` | Run `cmd2` only if `cmd1` succeeded |
+| `cmd1 \|\| cmd2` | Run `cmd2` only if `cmd1` failed |
+| `2>/dev/null` | Hide error messages |
+| `cat <<'EOF' ... EOF` | Write several lines to a file in one go |
+| `grep -E 'a\|b'` | Show only lines containing `a` or `b` |
+| `\` at the end of a line | The command continues on the next line |
+
+## Running a demo yourself
+
+You need:
+
+1. An EKS cluster built from `eks-course-demos/cluster/eks-demo-cluster.yaml` (the instructor's cluster definition; D3 walks through it).
+2. `aws` (CLI v2), `kubectl`, `eksctl`, `helm`, and `docker` installed. `eks-prerequisites/install-req-AL2023.sh` installs them on Amazon Linux 2023.
+3. The four variables above, set in your shell, and your shell started from the repository's `kubernetes/` folder (the demos use paths relative to it).
+
+Use your own lab account. Do not point these commands at someone else's cluster.
+
+Each guide ends with a **Cleanup** section. Run it when you finish: load balancers, EBS volumes, and node groups keep costing money until they are deleted.
+
+## A word on safety
+
+- The commands in these guides create real AWS resources. Read what a command does (the "What it does" blocks) before you run it in your own account.
+- Never paste real credentials, access keys, or tokens into notes or chat.
+- If a command fails, read the error message first. Most errors in these demos name the missing piece.
