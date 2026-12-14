@@ -75,17 +75,18 @@ helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/
 helm install metrics-server metrics-server/metrics-server -n kube-system
 ```
 
-## Step 5 — Pre-build for D5 (ECR) so the live push is fast
+## Step 5 — ECR repositories and image for D5 (ECR) and D6 (Helm)
 
 ```bash
 aws ecr create-repository --repository-name nodejs-simple-app \
   --image-tag-mutability IMMUTABLE --image-scanning-configuration scanOnPush=true
+aws ecr create-repository --repository-name eks-nodejs-helm-app      # D6 pushes the Helm chart here (OCI)
 cd eks-simple-nodejs-app/simple-nodejs-app
 docker build -t nodejs-simple-app:1.0 .            # Apple silicon: add --platform linux/amd64
 cd ~/src/aws-samples/kubernetes
 ```
 
-Don't push yet; the push is the live part of D5.
+Don't push yet; the push is the live part of D5. If you won't run D5, D6 step 0 pushes it.
 
 ## Step 6 — IAM role for D8 (access entries)
 
@@ -124,5 +125,6 @@ for p in EksDemoClusterAutoscaler EksDemoAWSLoadBalancerController; do
   aws iam delete-policy --policy-arn arn:aws:iam::$ACCOUNT:policy/$p 2>/dev/null; done
 aws iam delete-role-policy --role-name EksDemoDev --policy-name describe-eks-demo
 aws iam delete-role --role-name EksDemoDev
+aws logs delete-log-group --log-group-name /aws/eks/$CLUSTER/fluentbit 2>/dev/null   # D6, if not cleaned up
 # EC2 console: delete any Retained EBS volumes from D7. CloudWatch: delete /aws/eks/eks-demo/cluster.
 ```
